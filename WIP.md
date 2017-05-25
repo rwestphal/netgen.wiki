@@ -112,7 +112,7 @@ $ sudo vpp -c /etc/vpp/startup.conf
 
 In another shell, type the following:
 ```
-$ vppctl enable tap-inject
+$ sudo vppctl enable tap-inject
 ```
 If both commands are executed without any errors, it means that VPP and the router plugin were installed successfully.
 
@@ -260,7 +260,7 @@ Now configure the VPP data-plane interfaces:
 
 Use the `enable tap-inject` command from the router plugin:
 ```
-vppctl enable tap-inject
+# vppctl enable tap-inject
 ```
 
 This command will create a Linux tap interface for each VPP data-plane interface. These tap interfaces are basically a bidirectional communication channel between VPP and the Linux network stack. They must be given the same IP addresses configured on their respective interfaces in VPP.
