@@ -4,8 +4,6 @@
   * [2.1. VPP](#setup-vpp)
   * [2.2. FRRouting](#setup-frrouting)
 * [3. Testing](#testing)
-  * [3.1. Testing using GNS3](#testing-gns3)
-  * [3.2. Testing using Linux Network Namespaces](#testing-netns)
 * [4. References](#references)
 
 <a name="introduction"/>
@@ -188,12 +186,6 @@ $ sudo chown -R frr:frr /var/run/frr/
 
 # 3. Testing
 
-VPP can be used in a number of ways. It's generally used in conjunction with DPDK in order to have direct access to the NICs, bypassing the Linux network stack. VPP also supports two non-DPDK drivers, namely veth and tun, to enable use inside network namespaces. The following two subsections explain how to test VPP using both methods.
-
-<a name="testing-gns3"/>
-
-## 3.1. Testing using GNS3
-
 In this test we're going to use the GNS3 network simulator to set up the following topology:
 
 ![GNS3 topology](https://s1.postimg.org/x7i4124bz/gns3-topo.png)
@@ -244,6 +236,8 @@ Now restart VPP for the changes to take effect:
 ```
 
 If everything went right, the interfaces we specified in the configuration file should disappear from the Linux kernel. DPDK owns them now.
+
+> Note: VPP is generally used in conjunction with DPDK in order to have direct access to the NICs, bypassing the Linux network stack. VPP also supports two non-DPDK drivers, namely veth and tun, to enable use inside network namespaces. More information about using VPP with network namespaces can be found in [7].
 
 Now configure the VPP data-plane interfaces:
 ```
@@ -449,12 +443,6 @@ There's several possible ways to check that. For example:
 * Using VPP's Trace Tools as shown in [6] and [7].
 
 In this topology we used OSPF but we could have used other routing protocols like BGP and RIP. Minor modifications in the VPP router plugin would be necessary in order to support IS-IS and EIGRP.
-
-<a name="testing-netns"/>
-
-## 3.2. Testing using Linux Network Namespaces
-
-WIP
 
 <a name="references"/>
 
