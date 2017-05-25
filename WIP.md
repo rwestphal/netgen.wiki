@@ -79,7 +79,9 @@ $ cd build-root/
 $ ./bootstrap.sh
 $ make V=0 PLATFORM=vpp TAG=vpp_debug install-deb netlink-install router-install
 $ sudo dpkg -i *.deb
-$ sudo ln -sf /vpp/build-root/install-vpp_debug-native/router/lib64/router.so.0.0.0 /usr/lib/vpp_plugins/router.so
+$ sudo ln -sf \
+        /vpp/build-root/install-vpp_debug-native/router/lib64/router.so.0.0.0 \
+        /usr/lib/vpp_plugins/router.so
 ```
 
 6 - Edit the default configuration file (/etc/vpp/startup.conf) as follows:
@@ -154,7 +156,8 @@ $ sudo make install
 ```
 $ sudo groupadd -g 92 frr
 $ sudo groupadd -r -g 85 frrvty
-$ sudo adduser --system --ingroup frr --home /var/run/frr/ --gecos "FRR suite" --shell /sbin/nologin frr
+$ sudo adduser --system --ingroup frr --home /var/run/frr/ \
+        --gecos "FRR suite" --shell /sbin/nologin frr
 $ sudo usermod -a -G frrvty frr
 ```
 
@@ -187,9 +190,9 @@ In this test we're going to use the GNS3 network simulator to set up the followi
 
 ![GNS3 topology](https://s1.postimg.org/x7i4124bz/gns3-topo.png)
 
-In this topology, R1 and R3 are standard IOS-XE virtual routers. Any other virtual router can be used as long as it supports OSPFv2 (e.g. Juniper vMX). R2 is our VPP VM with FRR installed.
+In this topology, R1 and R3 are standard Cisco IOS-XE virtual routers. Any other virtual router can be used as long as it supports OSPFv2 (e.g. Juniper vMX). R2 is our VPP VM with FRR installed.
 
-The goal is to set up OSPF in the network and then use the _iperf_ traffic generator in the hosts to confirm that VPP (the fast-path) is being used in R2 to route data packets.
+The goal is to set up OSPF in the network and then use the _iperf_ traffic generator in the hosts to confirm that VPP (the fast-path) is being used in R2 to route the data packets.
 
 ### Configuring GNS3
 
@@ -209,7 +212,7 @@ dpdk {
 }
 ```
 
-We need to use the PCI ID of the NICs and not their Linux interface names. To map interface names to PIC IDs, we can use the following command:
+We need to use the PCI ID of the NICs and not their Linux interface names. To map interface names to PCI IDs, we can use the following command:
 ```
 # sudo lshw -class network -businfo
 Bus info          Device     Class      Description
