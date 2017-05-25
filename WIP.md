@@ -252,7 +252,7 @@ Now configure the VPP data-plane interfaces:
 
 > Note: at this point we can use VPP to ping the directly attached interfaces of the Cisco routers.
 
-Use the `enable tap-inject` command from the router plugin:
+Enable the router plugin with the following command:
 ```
 # vppctl enable tap-inject
 ```
