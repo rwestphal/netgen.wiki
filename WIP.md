@@ -14,15 +14,15 @@
 
 This tutorial is a step-by-step guide showing how to build a high-performance software router using two complementary open source projects: VPP and FRRouting.
 
-VPP is a feature rich, high-performance packet processing platform that runs on commodity hardware. VPP leverages DPDK and runs as a Linux user-space application, moving the routing/forwarding of packets out of the Linux kernel.
+VPP is a feature rich, high-performance packet processing platform that runs on commodity hardware. VPP leverages DPDK[1] and runs as a Linux user-space application, moving the routing/forwarding of packets out of the Linux kernel.
 
 FRRouting (FRR) is a multi-platform routing stack that provides implementations for BGP, OSPF, IS-IS, EIGRP, RIP, LDP, PIM and NHRP. FRR is a fork of Quagga.
 
-More information about VPP and FRRouting can be found in [1] and [2].
+More information about VPP and FRRouting can be found in [2] and [3].
 
-This tutorial explains how to integrate the two projects together. In other words, how to use the FRR control plane with VPP as a fast-path for routing. For this to work, we're going to use VPP's router plugin [3], which acts as a glue between VPP and any Linux-based routing stack. This plugin implements logic to punt control packets to the Linux network stack so routing daemons can work. Also, it implements a netlink-based mechanism that continually synchronizes the Linux's kernel routing table into VPP's FIB (the fast-path).
+This tutorial explains how to integrate the two projects together. In other words, how to use the FRR control plane with VPP as a fast-path for routing. For this to work, we're going to use VPP's router plugin [4], which acts as a glue between VPP and any Linux-based routing stack. This plugin implements logic to punt control packets to the Linux network stack so routing daemons can work. Also, it implements a netlink-based mechanism that continually synchronizes the Linux's kernel routing table into VPP's FIB (the fast-path).
 
-Unfortunately the VPP's router plugin is not being actively maintained and is not part of the official VPP repository, being maintained separately in the VPP Sandbox (VPPsb) [4]. Its latest versions are broken since a few changes were made in the VPP API, so we're going to use older versions of VPP/VPPsb where things are known to work.
+Unfortunately the VPP's router plugin is not being actively maintained and is not part of the official VPP repository, being maintained separately in the VPP Sandbox (VPPsb) [5]. Its latest versions are broken since a few changes were made in the VPP API, so we're going to use older versions of VPP/VPPsb where things are known to work.
 
 <a name="setup"/>
 
@@ -36,6 +36,8 @@ Before proceeding, make sure that the host operating system has the following so
 * Git: https://git-scm.com/book/en/v2/Getting-Started-Installing-Git
 * VirtualBox: https://www.virtualbox.org/manual/ch01.html
 * Vagrant: https://docs.vagrantup.com/v2/installation/index.html
+
+<a name="setup-vpp"/>
 
 ## 2.1. VPP
 
@@ -84,7 +86,7 @@ $ sudo ln -sf \
         /usr/lib/vpp_plugins/router.so
 ```
 
-6 - Edit the default configuration file (/etc/vpp/startup.conf) as follows:
+6 - Edit the default configuration file (`/etc/vpp/startup.conf`) as follows:
 ```
 unix {
   nodaemon
@@ -113,6 +115,8 @@ In another shell, type the following:
 $ vppctl enable tap-inject
 ```
 If both commands are executed without any errors, it means that VPP and the router plugin were installed successfully.
+
+<a name="setup-frrouting"/>
 
 ## 2.2. FRRouting
 
@@ -180,9 +184,13 @@ $ sudo mkdir /var/run/frr
 $ sudo chown -R frr:frr /var/run/frr/
 ```
 
+<a name="testing"/>
+
 # 3. Testing
 
 VPP can be used in a number of ways. In the real world, it's often used in conjunction with DPDK in order to have direct access to the NICs, bypassing the Linux network stack. VPP also supports two non-DPDK drivers, namely veth and tun, to enable use inside network namespaces. The following two subsections explain how to test VPP using both methods.
+
+<a name="testing-gns3"/>
 
 ## 3.1. Testing using GNS3
 
@@ -439,13 +447,18 @@ There's several possible ways to check that. For example:
 * Check the RX/TX counters from Linux/VPP using the `ifconfig`/`vppctl show interfaces` commands;
 * Use `tcpdump` in the VPP tap interfaces and verify that only OSPF packets are being punted to the Linux stack.
 
+<a name="testing-netns"/>
+
 ## 3.2. Testing using Linux Network Namespaces
 
 WIP
 
+<a name="references"/>
+
 # 4. References
 
-* [1] https://wiki.fd.io/view/VPP
-* [2] https://frrouting.org/
-* [3] https://wiki.fd.io/view/VPP_Sandbox/router
-* [4] https://wiki.fd.io/view/VPP_Sandbox
+* [1] http://dpdk.org
+* [2] https://wiki.fd.io/view/VPP
+* [3] https://frrouting.org/
+* [4] https://wiki.fd.io/view/VPP_Sandbox/router
+* [5] https://wiki.fd.io/view/VPP_Sandbox
