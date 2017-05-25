@@ -56,7 +56,7 @@ $ vagrant ssh
 
 From now on all commands should be typed in the VM.
 
-3 - Clone the VPPsb repository and checkout to commit dfae7:
+3 - Clone the VPPsb repository and checkout to commit `dfae7`:
 ```
 $ cd ~
 $ git clone https://gerrit.fd.io/r/vppsb
@@ -64,7 +64,7 @@ $ cd vppsb
 $ git checkout dfae7
 ```
 
-4 - Change the current directory to /vpp and checkout to commit 21bc8:
+4 - Change the current directory to /vpp and checkout to commit `21bc8`:
 ```
 $ cd /vpp
 $ git reset --hard HEAD
@@ -120,7 +120,7 @@ If both commands are executed without any errors, it means that VPP and the rout
 
 ## 2.2. FRRouting
 
-1 - Download FRR from the official repository and switch to the stable/3.0 branch:
+1 - Download FRR from the official repository and switch to the `stable/3.0` branch:
 ```
 $ cd ~/
 $ git clone https://github.com/freerangerouting/frr.git
@@ -188,7 +188,7 @@ $ sudo chown -R frr:frr /var/run/frr/
 
 # 3. Testing
 
-VPP can be used in a number of ways. In the real world, it's often used in conjunction with DPDK in order to have direct access to the NICs, bypassing the Linux network stack. VPP also supports two non-DPDK drivers, namely veth and tun, to enable use inside network namespaces. The following two subsections explain how to test VPP using both methods.
+VPP can be used in a number of ways. It's generally used in conjunction with DPDK in order to have direct access to the NICs, bypassing the Linux network stack. VPP also supports two non-DPDK drivers, namely veth and tun, to enable use inside network namespaces. The following two subsections explain how to test VPP using both methods.
 
 <a name="testing-gns3"/>
 
@@ -204,7 +204,7 @@ The goal is to set up OSPF in the network and then use the _iperf_ traffic gener
 
 ### Configuring GNS3
 
-In GNS3, add a Virtual VM template for the VPP Vagrant VM. In the Network tab, specify that this VM should have 5 network adapters by default as shown in the image below:
+Open GNS3 and add a VirtualBox template for the VPP VM we created earlier. In the Network tab, specify that this VM should have 5 network adapters by default as shown in the image below:
 
 ![](https://s11.postimg.org/4lhic8qtf/gns3.png)
 
@@ -245,7 +245,7 @@ Now restart VPP for the changes to take effect:
 
 If everything went right, the interfaces we specified in the configuration file should disappear from the Linux kernel. DPDK owns them now.
 
-Now configure all the data-plane interfaces in VPP:
+Now configure the VPP data-plane interfaces:
 ```
 # vppctl create loopback interface
 # vppctl set interface state loop0 up
@@ -258,7 +258,7 @@ Now configure all the data-plane interfaces in VPP:
 
 > Note: at this point we can use VPP to ping the directly attached interfaces of the Cisco routers.
 
-Use the "enable tap-inject" command from the router plugin:
+Use the `enable tap-inject` command from the router plugin:
 ```
 vppctl enable tap-inject
 ```
@@ -438,14 +438,17 @@ TCP window size: 85.0 KByte (default)
 [  3]  0.0-10.0 sec  15.2 MBytes  12.7 Mbits/sec
 ```
 
-There it is: routing is working in the network!
+There it is: VPP is routing the data packets using OSPF learned routes. At this point we can say that FRR and VPP were successfully integrated.
 
 But how can we be sure that it's VPP that is routing the packets and not the Linux kernel?
 
 There's several possible ways to check that. For example:
-* Disable IP routing in the Linux kernel with the `sysctl -w net.ipv4.ip_forward=0` command;
-* Check the RX/TX counters from Linux/VPP using the `ifconfig`/`vppctl show interfaces` commands;
-* Use `tcpdump` in the VPP tap interfaces and verify that only OSPF packets are being punted to the Linux stack.
+* Disabling IP routing in the Linux kernel with the `sysctl -w net.ipv4.ip_forward=0` command;
+* Checking the Rx/Tx counters from Linux/VPP using the `ifconfig`/`vppctl show interfaces` commands;
+* Using `tcpdump` in the VPP tap interfaces to verify that only OSPF packets are being punted to the Linux network stack;
+* Using VPP's Trace Tools as shown in [6] and [7].
+
+In this topology we used OSPF but we could have used other routing protocols like BGP and RIP. Minor modifications in the VPP router plugin would be necessary in order to support IS-IS and EIGRP.
 
 <a name="testing-netns"/>
 
@@ -462,3 +465,5 @@ WIP
 * [3] https://frrouting.org/
 * [4] https://wiki.fd.io/view/VPP_Sandbox/router
 * [5] https://wiki.fd.io/view/VPP_Sandbox
+* [6] https://wiki.fd.io/view/VPP/How_To_Use_The_API_Trace_Tools
+* [7] https://wiki.fd.io/view/VPP/Tutorial_Routing_and_Switching
