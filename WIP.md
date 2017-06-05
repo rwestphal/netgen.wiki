@@ -204,7 +204,7 @@ In the GNS3 topology, use VPP's `g3` interface to connect to R1 and VPP's `g4` i
 
 ### Configuring VPP
 
-The first thing to do is to edit the 'dpdk' section of the `/etc/vpp/startup.conf` file and specify the two interfaces we want to use with VPP. Example:
+The first thing to do is to edit the dpdk section of the `/etc/vpp/startup.conf` file and specify the two interfaces we want to use with VPP. Example:
 ```
 dpdk {
   dev 0000:00:0a.0
@@ -235,7 +235,7 @@ Now restart VPP for the changes to take effect:
 # service vpp restart
 ```
 
-If everything went right, the interfaces we specified in the configuration file should disappear from the Linux kernel. DPDK owns them now.
+If everything went right, the interfaces we specified in the configuration file should disappear from the Linux kernel network stack. DPDK owns them now.
 
 > Note: VPP is generally used in conjunction with DPDK in order to have direct access to the NICs, bypassing the Linux network stack. VPP also supports two non-DPDK drivers, namely veth and tun, to enable use inside network namespaces. More information about using VPP with network namespaces can be found in [7].
 
@@ -249,8 +249,6 @@ Now configure the VPP data-plane interfaces:
 # vppctl set interface ip address GigabitEthernet0/a/0 10.0.10.2/24
 # vppctl set interface ip address GigabitEthernet0/10/0 10.0.20.2/24
 ```
-
-> Note: at this point we can use VPP to ping the directly attached interfaces of the Cisco routers.
 
 Enable the router plugin with the following command:
 ```
@@ -268,9 +266,9 @@ GigabitEthernet0/10/0 -> vpp1
 GigabitEthernet0/a/0 -> vpp0
 loop0 -> vpp2
 
-# ip -4 addr add 10.0.10.2/24 dev vpp0
-# ip -4 addr add 10.0.20.2/24 dev vpp1
-# ip -4 addr add 2.2.2.2/32 dev vpp2
+# ip addr add 10.0.10.2/24 dev vpp0
+# ip addr add 10.0.20.2/24 dev vpp1
+# ip addr add 2.2.2.2/32 dev vpp2
 # ip link set dev vpp0 up
 # ip link set dev vpp1 up
 # ip link set dev vpp2 up
@@ -369,7 +367,7 @@ default via 10.0.2.2 dev enp0s3
 192.168.20.0/24 via 10.0.20.3 dev vpp1  proto 188  metric 20
 ```
 
-As it was mentioned before, the VPP router plugin also takes care of synchronizing the Linux routing table into the VPP FIB. We can confirm this using the `vppctl show ip fib` command:
+As it was mentioned before, the VPP router plugin also takes care of synchronizing the Linux routing table into VPP's FIB. We can confirm this using the `vppctl show ip fib` command:
 ```
 # vppctl show ip fib
 Table 0, fib_index 0, flow hash: src dst sport dport proto 
@@ -410,33 +408,38 @@ Now let's generate some data traffic between the two hosts using the `iperf` too
 
 On Host 1 (server):
 ```
-# iperf -s
+# iperf -u -s
 ------------------------------------------------------------
-Server listening on TCP port 5001
-TCP window size: 85.3 KByte (default)
+Server listening on UDP port 5001
+Receiving 1470 byte datagrams
+UDP buffer size:  208 KByte (default)
 ------------------------------------------------------------
-[  4] local 192.168.10.100 port 5001 connected with 192.168.20.100 port 51412
-[ ID] Interval       Transfer     Bandwidth
-[  4]  0.0-10.3 sec  15.2 MBytes  12.4 Mbits/sec
+[  3] local 192.168.10.100 port 5001 connected with with 192.168.20.100 port 51412
+[ ID] Interval       Transfer     Bandwidth        Jitter   Lost/Total Datagrams
+[  3]  0.0-10.0 sec  1.19 MBytes  1.00 Mbits/sec   0.007 ms    0/  852 (0%)
 ```
 
 On Host 2 (client):
 ```
-# iperf -c 192.168.10.100
+# iperf -u -c 192.168.10.100 -b 1M
 ------------------------------------------------------------
-Client connecting to 192.168.10.100, TCP port 5001
-TCP window size: 85.0 KByte (default)
+Client connecting to 192.168.10.100, UDP port 5001
+Sending 1470 byte datagrams
+UDP buffer size:  208 KByte (default)
 ------------------------------------------------------------
 [  3] local 192.168.20.100 port 51412 connected with 192.168.10.100 port 5001
 [ ID] Interval       Transfer     Bandwidth
-[  3]  0.0-10.0 sec  15.2 MBytes  12.7 Mbits/sec
+[  3]  0.0-10.0 sec  1.19 MBytes  1000 Kbits/sec
+[  3] Sent 852 datagrams
+[  3] Server Report:
+[  3]  0.0-10.0 sec  1.19 MBytes  1.00 Mbits/sec   0.007 ms    0/  852 (0%)
 ```
 
 There it is: VPP is routing the data packets using OSPF learned routes. At this point we can say that FRR and VPP were successfully integrated.
 
 But how can we be sure that it's VPP that is routing the packets and not the Linux kernel?
 
-There's several possible ways to check that. For example:
+There are several possible ways to check that. For example:
 * Disabling IP routing in the Linux kernel with the `sysctl -w net.ipv4.ip_forward=0` command;
 * Checking the Rx/Tx counters from Linux/VPP using the `ifconfig`/`vppctl show interfaces` commands;
 * Using `tcpdump` in the VPP tap interfaces to verify that only OSPF packets are being punted to the Linux network stack;
